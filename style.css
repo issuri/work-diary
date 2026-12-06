@@ -1,3 +1,4 @@
+@font-face{font-family:"Pretendard";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardVariable.woff2") format("woff2-variations"),url("fonts/PretendardVariable.woff2") format("woff2")}
 :root{
   --primary:#6750A4;--on-primary:#FFFFFF;--pc:#EADDFF;--on-pc:#21005D;
   --sec:#E8DEF8;--on-sec:#1D192B;
@@ -18,7 +19,7 @@ body.dark{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--surface);color:var(--on-surface);
   -webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;
-  font-family:Roboto,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:14px}
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:14px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 svg{width:24px;height:24px;fill:currentColor;flex:none}
 /* 앱 전체: 보이는 화면에 정확히 맞춘다 (아이폰 주소창/홈 바 대응) */
@@ -114,3 +115,7 @@ svg{width:24px;height:24px;fill:currentColor;flex:none}
 .switch.on::after{left:22px;top:2px;width:24px;height:24px;background:var(--on-primary)}
 #toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav-h) + 20px);background:var(--inv);color:var(--on-inv);padding:14px 16px;border-radius:8px;z-index:30;text-align:center}
 [hidden]{display:none!important}
+
+/* 제목 글씨체: Pretendard 굵게 */
+.bar h1,.month span{font-family:Pretendard,sans-serif;font-weight:700}
+.bar h1{font-size:24px}
