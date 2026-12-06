@@ -1,9 +1,9 @@
 :root{
   --primary:#6750A4;--on-primary:#FFFFFF;--pc:#EADDFF;--on-pc:#21005D;
   --sec:#E8DEF8;--on-sec:#1D192B;
-  --surface:#FEF7FF;--on-surface:#1D1B20;--on-sv:#49454F;
+  --surface:#F3EDF7;--on-surface:#1D1B20;--item:#FEF7FF;--on-sv:#49454F;
   --outline:#79747E;--outline-v:#CAC4D0;
-  --sc-low:#F7F2FA;--sc:#F3EDF7;--sc-high:#ECE6F0;--sc-highest:#E6E0E9;
+  --sc-low:#F7F2FA;--sc:#ECE6F0;--sc-high:#E6E0E9;--sc-highest:#DED8E1;
   --inv:#322F35;--on-inv:#F5EFF7;--danger:#B3261E;
   --inset-b:env(safe-area-inset-bottom,0px);--nav-h:76px;--inset-t:env(safe-area-inset-top,0px);
 }
@@ -12,7 +12,7 @@ body.dark{
   --sec:#4B425D;--on-sec:#E9DDFD;
   --surface:#141317;--on-surface:#E4E1E7;--on-sv:#C9C4D1;
   --outline:#938F9B;--outline-v:#494550;
-  --sc-low:#1C1B1F;--sc:#201F23;--sc-high:#2B292D;--sc-highest:#363438;
+  --item:#201F23;--sc-low:#1C1B1F;--sc:#201F23;--sc-high:#2B292D;--sc-highest:#363438;
   --inv:#E4E1E7;--on-inv:#313034;--danger:#F2B8B5;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -46,7 +46,7 @@ svg{width:24px;height:24px;fill:currentColor;flex:none}
 .search input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--on-surface);min-width:0;width:100%}
 /* 목록: 항목 72dp, 간격 3dp, 바깥 28 / 안쪽 8 */
 .list{padding:8px 16px;display:flex;flex-direction:column;gap:3px}
-.item{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--sc);border-radius:8px;min-height:72px;text-align:left;width:100%}
+.item{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--item);border-radius:8px;min-height:72px;text-align:left;width:100%}
 .item:first-child{border-radius:28px 28px 8px 8px}.item:last-child{border-radius:8px 8px 28px 28px}.item:only-child{border-radius:28px}
 .item .lead{width:40px;height:40px;border-radius:50%;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
 .item .txt{flex:1;min-width:0}
@@ -88,6 +88,9 @@ svg{width:24px;height:24px;fill:currentColor;flex:none}
 .field .lead-ic{position:absolute;left:16px;top:16px;width:24px;height:24px;color:var(--on-sv);display:grid;place-items:center;pointer-events:none}
 .field .lead-ic.btn-ic{pointer-events:auto;left:8px;top:8px;width:40px;height:40px;border-radius:50%;color:var(--primary)}
 .field.ic .btn-ic ~ input,.field.ic:has(.btn-ic) input{padding-left:52px}
+.field.icr input{padding:0 56px 0 16px}
+.field.icr input:focus{padding:0 55px 0 15px}
+.field.icr .btn-ic{left:auto;right:8px}
 /* iOS 날짜·시간 입력칸이 칸 너비를 넘지 않게 */
 .field input[type=date],.field input[type=time]{min-height:56px;line-height:54px;text-align:left}
 .field input[type=date]::-webkit-date-and-time-value,.field input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}

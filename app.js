@@ -73,7 +73,7 @@ const savedDark = localStorage.getItem("dark");
 const settings = { dark: savedDark === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedDark === "1" };
 function applyTheme() {
   document.body.classList.toggle("dark", settings.dark);
-  document.querySelector('meta[name="theme-color"]').content = settings.dark ? "#141317" : "#FEF7FF";
+  document.querySelector('meta[name="theme-color"]').content = settings.dark ? "#141317" : "#F3EDF7";
 }
 
 function bar(title, right = "") {
@@ -261,7 +261,7 @@ function renderTodo() {
       <div class="todo ${t.done ? "done" : ""}"><button class="ck" data-t="${t.id}" aria-label="완료 전환"><span class="box">${ic("check")}</span></button>
       <span class="tx">${esc(t.text)}</span><button class="del" data-x="${t.id}" aria-label="삭제">${ic("del")}</button></div>`).join("")
       : '<div class="empty">할 일이 없어요</div>'}</div>
-    <form class="addbar" id="addform"><div class="field ic"><label>새 할 일 추가</label>
+    <form class="addbar" id="addform"><div class="field icr"><label>새 할 일 추가</label>
       <button class="lead-ic btn-ic" type="submit" aria-label="추가">${ic("add")}</button>
       <input id="newtodo" maxlength="100" autocomplete="off" enterkeyhint="done"></div></form>`;
   $("#screen").onclick = e => {
