@@ -82,8 +82,17 @@ function renderCal() {
   const mon = mondayOf(sel);
   const today = ymd(new Date());
   const days = [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
-  const evs = cache.events.filter(e => e.date === state.selected)
+  const evs = cache.events.filter(e => e.date <= state.selected && state.selected <= (e.endDate || e.date))
     .sort((a, b) => (a.allDay ? "" : a.time || "99").localeCompare(b.allDay ? "" : b.time || "99"));
+  const sub = e => {
+    const end = e.endDate || e.date;
+    const t = e.allDay ? "종일" : (e.time || "시간 미정");
+    if (end === e.date) return t;
+    const n = Math.round((parse(state.selected) - parse(e.date)) / 864e5) + 1;
+    const total = Math.round((parse(end) - parse(e.date)) / 864e5) + 1;
+    const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+    return `${md(e.date)} ~ ${md(end)} · ${n}/${total}일차 · ${t}`;
+  };
   $("#screen").innerHTML = `
     ${bar("캘린더")}
     <div class="month"><span>${sel.getFullYear()}년 ${sel.getMonth() + 1}월</span>
@@ -95,7 +104,7 @@ function renderCal() {
     }).join("")}</div>
     <div class="list" id="evlist">${evs.length ? evs.map(e => `
       <button class="item" data-id="${e.id}"><span class="lead">${ic("event")}</span>
-        <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${e.allDay ? "종일" : esc(e.time || "시간 미정")}</div></span></button>`).join("")
+        <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${esc(sub(e))}</div></span></button>`).join("")
       : '<div class="empty">이 날 일정이 없어요</div>'}</div>
     <button class="fab" data-a="addev" aria-label="일정 추가">${ic("add")}</button>`;
   const shift = n => { const d = parse(state.selected); d.setDate(d.getDate() + n); state.selected = ymd(d); render(); };
@@ -124,7 +133,8 @@ function openEvent(id) {
     <header class="bar" style="background:var(--surface)"><button class="icon" data-a="close" aria-label="뒤로">${ic("back")}</button><h1>${id ? "일정 수정" : "일정 추가"}</h1></header>
     <div class="body">
       <div class="field"><label>일정 제목</label><input id="f-title" value="${esc(ev.title)}" maxlength="100"></div>
-      <div class="field"><label>날짜</label><input id="f-date" type="date" value="${ev.date}"></div>
+      <div class="field"><label>시작 날짜</label><input id="f-date" type="date" value="${ev.date}"></div>
+      <div class="field"><label>종료 날짜</label><input id="f-end" type="date" value="${ev.endDate || ev.date}"></div>
       <div class="field" id="timebox"><label>시간</label><input id="f-time" type="time" value="${ev.time || ""}"></div>
       <div class="sw"><span style="font-size:16px">종일</span><button class="switch ${ev.allDay ? "on" : ""}" id="f-all" role="switch" aria-checked="${ev.allDay}"></button></div>
       <div style="flex:1"></div>
@@ -134,6 +144,8 @@ function openEvent(id) {
     let all = ev.allDay;
     const sync = () => $("#timebox").style.display = all ? "none" : "";
     sync();
+    // 시작 날짜를 바꾸면 종료 날짜가 시작보다 앞서지 않게 맞춘다
+    $("#f-date").onchange = () => { if (!$("#f-end").value || $("#f-end").value < $("#f-date").value) $("#f-end").value = $("#f-date").value; };
     root.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "f-all") { all = !all; b.classList.toggle("on", all); b.setAttribute("aria-checked", all); sync(); }
@@ -143,7 +155,9 @@ function openEvent(id) {
         const title = $("#f-title").value.trim();
         if (!title) { toast("일정 제목을 입력해 주세요"); $("#f-title").focus(); return; }
         const date = $("#f-date").value || state.selected;
-        put("events", { id: id || uid(), title, date, time: all ? "" : $("#f-time").value, allDay: all });
+        const endDate = $("#f-end").value || date;
+        if (endDate < date) { toast("종료 날짜가 시작 날짜보다 빠를 수 없어요"); return; }
+        put("events", { id: id || uid(), title, date, endDate, time: all ? "" : $("#f-time").value, allDay: all });
         state.selected = date; closeSheet();
       }
     };
