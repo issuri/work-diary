@@ -55,6 +55,8 @@ const I = {
   edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
   event: "M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z",
   doc: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
+  calToday: "M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z",
+  clock: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
   moon: "M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"
 };
 const ic = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
@@ -66,10 +68,12 @@ const state = {
   memoFilter: "all", memoQuery: "",
   todoFilter: "all"
 };
-const settings = { dark: localStorage.getItem("dark") === "1" };
+// 저장된 설정이 없으면 기기의 시스템 설정(다크/라이트)을 따른다
+const savedDark = localStorage.getItem("dark");
+const settings = { dark: savedDark === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedDark === "1" };
 function applyTheme() {
   document.body.classList.toggle("dark", settings.dark);
-  document.querySelector('meta[name="theme-color"]').content = settings.dark ? "#211F26" : "#F3EDF7";
+  document.querySelector('meta[name="theme-color"]').content = settings.dark ? "#141317" : "#FEF7FF";
 }
 
 function bar(title, right = "") {
@@ -100,7 +104,7 @@ function renderCal() {
       <button data-a="next" aria-label="다음 주">${ic("right")}</button></div>
     <div class="week" id="week">${days.map(d => {
       const k = ymd(d);
-      return `<button data-d="${k}" class="${k === state.selected ? "on" : ""} ${k === today ? "today" : ""}">${k === today ? '<i class="dot"></i>' : ""}${DAYS[d.getDay()]} ${d.getDate()}</button>`;
+      return `<button data-d="${k}" class="${k === state.selected ? "on" : ""} ${k === today ? "today" : ""}">${k === today ? '<i class="dot"></i>' : ""}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></button>`;
     }).join("")}</div>
     <div class="list" id="evlist">${evs.length ? evs.map(e => `
       <button class="item" data-id="${e.id}"><span class="lead">${ic("event")}</span>
@@ -133,9 +137,9 @@ function openEvent(id) {
     <header class="bar" style="background:var(--surface)"><button class="icon" data-a="close" aria-label="뒤로">${ic("back")}</button><h1>${id ? "일정 수정" : "일정 추가"}</h1></header>
     <div class="body">
       <div class="field"><label>일정 제목</label><input id="f-title" value="${esc(ev.title)}" maxlength="100"></div>
-      <div class="field"><label>시작 날짜</label><input id="f-date" type="date" value="${ev.date}"></div>
-      <div class="field"><label>종료 날짜</label><input id="f-end" type="date" value="${ev.endDate || ev.date}"></div>
-      <div class="field" id="timebox"><label>시간</label><input id="f-time" type="time" value="${ev.time || ""}"></div>
+      <div class="field ic"><label>시작 날짜</label><span class="lead-ic">${ic("calToday")}</span><input id="f-date" type="date" value="${ev.date}"></div>
+      <div class="field ic"><label>종료 날짜</label><span class="lead-ic">${ic("calToday")}</span><input id="f-end" type="date" value="${ev.endDate || ev.date}"></div>
+      <div class="field ic" id="timebox"><label>시간</label><span class="lead-ic">${ic("clock")}</span><input id="f-time" type="time" value="${ev.time || ""}"></div>
       <div class="sw"><span style="font-size:16px">종일</span><button class="switch ${ev.allDay ? "on" : ""}" id="f-all" role="switch" aria-checked="${ev.allDay}"></button></div>
       <div style="flex:1"></div>
       <button class="btn" data-a="save">${ic("check")}저장</button>
@@ -257,8 +261,9 @@ function renderTodo() {
       <div class="todo ${t.done ? "done" : ""}"><button class="ck" data-t="${t.id}" aria-label="완료 전환"><span class="box">${ic("check")}</span></button>
       <span class="tx">${esc(t.text)}</span><button class="del" data-x="${t.id}" aria-label="삭제">${ic("del")}</button></div>`).join("")
       : '<div class="empty">할 일이 없어요</div>'}</div>
-    <form class="addbar" id="addform"><div class="row"><div class="field"><label>새 할 일 추가</label><input id="newtodo" maxlength="100" autocomplete="off"></div>
-      <button class="mini" type="submit" aria-label="추가">${ic("add")}</button></div></form>`;
+    <form class="addbar" id="addform"><div class="field ic"><label>새 할 일 추가</label>
+      <button class="lead-ic btn-ic" type="submit" aria-label="추가">${ic("add")}</button>
+      <input id="newtodo" maxlength="100" autocomplete="off" enterkeyhint="done"></div></form>`;
   $("#screen").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.f) { state.todoFilter = b.dataset.f; render(); }
