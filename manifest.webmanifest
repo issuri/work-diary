@@ -1,7 +1,7 @@
 {
-  "name": "업무 다이어리",
-  "short_name": "업무 다이어리",
-  "description": "캘린더, 메모, 할 일을 한 곳에서 관리하는 회사 다이어리",
+  "name": "세니의 하루",
+  "short_name": "세니의 하루",
+  "description": "캘린더, 메모, 할 일을 한 곳에서 관리하는 회사 다이어리 (세니와 함께)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
