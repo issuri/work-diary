@@ -112,17 +112,17 @@ function renderCal() {
   $("#screen").innerHTML = `
     ${bar("캘린더")}
     <div class="month"><span>${sel.getFullYear()}년 ${sel.getMonth() + 1}월</span>
+      <button data-a="import" aria-label="기차 예매 가져오기" style="color:var(--primary)">${ic("train")}</button>
       <button data-a="prev" aria-label="이전 주">${ic("left")}</button>
       <button data-a="next" aria-label="다음 주">${ic("right")}</button></div>
     <div class="week" id="week">${days.map(d => {
       const k = ymd(d);
       return `<button data-d="${k}" class="${k === state.selected ? "on" : ""} ${k === today ? "today" : ""}">${k === today ? '<i class="dot"></i>' : ""}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></button>`;
     }).join("")}</div>
-    <div class="chips" style="padding-bottom:0"><button class="chip" data-a="import">${ic("train")}기차 예매 가져오기</button></div>
     <div class="list" id="evlist">${evs.length ? evs.map(e => `
       <button class="item" data-id="${e.id}"><span class="lead">${ic(e.train ? "train" : "event")}</span>
         <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${esc(sub(e))}</div></span>${e.note ? `<span class="hasnote" aria-label="상세내용 있음">${ic("doc")}</span>` : ""}</button>`).join("")
-      : '<div class="empty">이 날 일정이 없어요</div>'}</div>
+      : `<div class="empty">이 날 일정이 없어요<div style="font-size:12px;margin-top:8px">위쪽 ${ic("train").replace("<svg", '<svg style="width:14px;height:14px;vertical-align:-2px"')} 버튼으로 기차 예매를 가져올 수 있어요</div></div>`}</div>
     <button class="fab" data-a="addev" aria-label="일정 추가">${ic("add")}</button>`;
   const shift = n => { const d = parse(state.selected); d.setDate(d.getDate() + n); state.selected = ymd(d); render(); };
   $("#screen").onclick = e => {
