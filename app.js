@@ -82,17 +82,27 @@ function bar(title, right = "") {
 }
 
 /* ---------- 캘린더 ---------- */
+// 선택한 날 기준 정렬 값. 밤에 출발해 다음 날 도착하는 기차는 도착한 날에는 도착 시각으로 정렬한다
+function sortKey(e) {
+  if (e.allDay) return "";
+  if (e.train && e.endTime && e.endDate && e.endDate > e.date && state.selected === e.endDate) return e.endTime;
+  return e.time || "99";
+}
 function renderCal() {
   const sel = parse(state.selected);
   const mon = mondayOf(sel);
   const today = ymd(new Date());
   const days = [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
   const evs = cache.events.filter(e => e.date <= state.selected && state.selected <= (e.endDate || e.date))
-    .sort((a, b) => (a.allDay ? "" : a.time || "99").localeCompare(b.allDay ? "" : b.time || "99"));
+    .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const sub = e => {
     const end = e.endDate || e.date;
     const t = e.allDay ? "종일" : (e.time || "시간 미정");
-    if (e.train && e.endTime && e.time && !e.allDay && end === e.date) return `${e.time} → ${e.endTime}`;
+    if (e.train && e.endTime && e.time && !e.allDay) {
+      if (end === e.date) return `${e.time} → ${e.endTime}`;
+      const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+      return `${md(e.date)} ${e.time} → ${md(end)} ${e.endTime}`;
+    }
     if (end === e.date) return t;
     const n = Math.round((parse(state.selected) - parse(e.date)) / 864e5) + 1;
     const total = Math.round((parse(end) - parse(e.date)) / 864e5) + 1;
