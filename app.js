@@ -59,6 +59,7 @@ const I = {
   clock: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
   moon: "M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"
 };
+I.train = "M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-4-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z";
 const ic = k => `<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 
 /* ---------- 상태 ---------- */
@@ -91,6 +92,7 @@ function renderCal() {
   const sub = e => {
     const end = e.endDate || e.date;
     const t = e.allDay ? "종일" : (e.time || "시간 미정");
+    if (e.train && e.endTime && e.time && !e.allDay && end === e.date) return `${e.time} → ${e.endTime}`;
     if (end === e.date) return t;
     const n = Math.round((parse(state.selected) - parse(e.date)) / 864e5) + 1;
     const total = Math.round((parse(end) - parse(e.date)) / 864e5) + 1;
@@ -106,8 +108,9 @@ function renderCal() {
       const k = ymd(d);
       return `<button data-d="${k}" class="${k === state.selected ? "on" : ""} ${k === today ? "today" : ""}">${k === today ? '<i class="dot"></i>' : ""}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></button>`;
     }).join("")}</div>
+    <div class="chips" style="padding-bottom:0"><button class="chip" data-a="import">${ic("train")}기차 예매 가져오기</button></div>
     <div class="list" id="evlist">${evs.length ? evs.map(e => `
-      <button class="item" data-id="${e.id}"><span class="lead">${ic("event")}</span>
+      <button class="item" data-id="${e.id}"><span class="lead">${ic(e.train ? "train" : "event")}</span>
         <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${esc(sub(e))}</div></span>${e.note ? `<span class="hasnote" aria-label="상세내용 있음">${ic("doc")}</span>` : ""}</button>`).join("")
       : '<div class="empty">이 날 일정이 없어요</div>'}</div>
     <button class="fab" data-a="addev" aria-label="일정 추가">${ic("add")}</button>`;
@@ -118,6 +121,7 @@ function renderCal() {
     else if (b.dataset.a === "prev") shift(-7);
     else if (b.dataset.a === "next") shift(7);
     else if (b.dataset.a === "addev") openEvent();
+    else if (b.dataset.a === "import") openImport();
     else if (b.dataset.id) viewEvent(b.dataset.id);
   };
   // 좌우 스와이프로 주 이동
@@ -131,6 +135,69 @@ function renderCal() {
   };
 }
 
+/* 기차 예매 가져오기: 코레일톡 '일정공유' 문구를 읽는다
+   예) 2027년 1월 18일 / 부산(09:20)출발 -> 서울(12:05)도착 */
+function parseTrain(text) {
+  const dates = [...text.matchAll(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/g)]
+    .map(m => ({ i: m.index, d: `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` }));
+  const re = /([^\s()]+)\s*\(\s*(\d{1,2}):(\d{2})\s*\)\s*출발\s*(?:->|=>|→|➡️?|>)?\s*([^\s()]+)\s*\(\s*(\d{1,2}):(\d{2})\s*\)\s*도착/g;
+  const out = [];
+  for (const m of text.matchAll(re)) {
+    const before = dates.filter(x => x.i < m.index).pop();
+    if (!before) continue;
+    const from = m[1].replace(/^(?:->|=>|→|>)+/, ""), to = m[4];
+    const dep = `${pad(+m[2])}:${m[3]}`, arr = `${pad(+m[5])}:${m[6]}`;
+    let endDate = before.d;
+    if (arr < dep) { const d = parse(before.d); d.setDate(d.getDate() + 1); endDate = ymd(d); }
+    const title = `${from} → ${to}`;
+    out.push({ title, date: before.d, endDate, time: dep, endTime: arr,
+      dup: cache.events.some(e => e.date === before.d && e.time === dep && e.title === title) });
+  }
+  return out;
+}
+
+function openImport() {
+  sheet(`
+    <header class="bar" style="background:var(--surface)"><button class="icon" data-a="close" aria-label="뒤로">${ic("back")}</button><h1>예매 내역 가져오기</h1></header>
+    <div class="body">
+      <div class="hint">코레일톡 승차권에서 <b>일정공유 → 복사</b>한 내용을 아래에 붙여넣으세요.</div>
+      <textarea class="area" id="f-paste" placeholder="여기에 붙여넣기" aria-label="승차권 내용"></textarea>
+      <div id="imp-res" class="imp-res"></div>
+      <button class="btn" data-a="save" id="imp-save" hidden>${ic("check")}일정으로 저장</button>
+    </div>`, root => {
+    let found = [];
+    const show = () => {
+      const text = $("#f-paste").value;
+      found = text.trim() ? parseTrain(text) : [];
+      const fresh = found.filter(x => !x.dup);
+      const md = s => { const [y, m, d] = s.split("-"); return `${y}년 ${+m}월 ${+d}일`; };
+      $("#imp-res").innerHTML = !text.trim() ? "" : found.length ? found.map(x => `
+        <div class="imp ${x.dup ? "dup" : ""}"><span class="lead">${ic("train")}</span>
+          <span class="txt"><div class="t">${esc(x.title)}</div><div class="s">${md(x.date)} · ${x.time} → ${x.endTime}${x.endDate !== x.date ? " (다음 날 도착)" : ""}</div></span>
+          ${x.dup ? '<span class="tag">이미 있어요</span>' : ""}</div>`).join("")
+        : '<div class="empty" style="padding:16px">승차권 내용을 찾지 못했어요.<br>일정공유 문구를 그대로 붙여넣어 주세요.</div>';
+      const b = $("#imp-save");
+      b.hidden = !fresh.length;
+      b.lastChild.textContent = fresh.length > 1 ? `일정 ${fresh.length}건 저장` : "일정으로 저장";
+    };
+    $("#f-paste").oninput = show;
+    // 붙여넣으면 키보드를 닫아 결과와 저장 버튼이 가려지지 않게 한다
+    $("#f-paste").onpaste = () => setTimeout(() => $("#f-paste").blur(), 0);
+    root.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.a === "close") closeSheet();
+      else if (b.dataset.a === "save") {
+        const fresh = found.filter(x => !x.dup); if (!fresh.length) return;
+        const raw = $("#f-paste").value.trim().slice(0, 2000);
+        fresh.forEach(x => put("events", { id: uid(), title: x.title, date: x.date, endDate: x.endDate, time: x.time,
+          endTime: x.endTime, allDay: false, train: true, note: raw }));
+        state.selected = fresh[0].date; closeSheet();
+        toast(fresh.length > 1 ? `${fresh.length}건 저장했어요` : "저장했어요");
+      }
+    };
+  });
+}
+
 /* 일정 상세 보기 */
 function viewEvent(id) {
   const ev = cache.events.find(e => e.id === id); if (!ev) return;
@@ -138,7 +205,7 @@ function viewEvent(id) {
   const fmt = s => { const d = parse(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`; };
   const days = Math.round((parse(end) - parse(ev.date)) / 864e5) + 1;
   const period = end === ev.date ? fmt(ev.date) : `${fmt(ev.date)} ~ ${fmt(end)} · ${days}일간`;
-  const time = ev.allDay ? "종일" : (ev.time || "시간 미정");
+  const time = ev.allDay ? "종일" : (ev.time ? (ev.train && ev.endTime ? `${ev.time} → ${ev.endTime}` : ev.time) : "시간 미정");
   sheet(`
     <header class="bar" style="background:var(--surface)"><button class="icon" data-a="close" aria-label="뒤로">${ic("back")}</button><h1>일정</h1>
       <button class="icon" data-a="edit" aria-label="수정" style="color:var(--primary)">${ic("edit")}</button></header>
@@ -186,7 +253,7 @@ function openEvent(id) {
         const date = $("#f-date").value || state.selected;
         const endDate = $("#f-end").value || date;
         if (endDate < date) { toast("종료 날짜가 시작 날짜보다 빠를 수 없어요"); return; }
-        put("events", { id: id || uid(), title, date, endDate, time: all ? "" : $("#f-time").value, allDay: all, note: $("#f-note").value.trim() });
+        put("events", { ...ev, id: id || uid(), title, date, endDate, time: all ? "" : $("#f-time").value, allDay: all, note: $("#f-note").value.trim() });
         state.selected = date; closeSheet();
       }
     };

@@ -1,4 +1,4 @@
-const CACHE = "work-diary-v3";
+const CACHE = "work-diary-v4";
 const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "fonts/PretendardVariable.woff2", "icons/logo.png", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {

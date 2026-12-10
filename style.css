@@ -124,6 +124,18 @@ svg{width:24px;height:24px;fill:currentColor;flex:none}
 .dt-note{background:var(--item);border-radius:20px;padding:20px;font-size:16px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
 .dt-note.none{color:var(--on-sv)}
 #sheet .body .area{min-height:140px}
+/* 기차 예매 가져오기 */
+.hint{font-size:14px;line-height:20px;color:var(--on-sv)}
+.hint b{color:var(--on-surface)}
+.imp-res{display:flex;flex-direction:column;gap:8px}
+.imp{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--item);border-radius:16px}
+.imp .lead{width:40px;height:40px;border-radius:50%;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
+.imp .txt{flex:1;min-width:0}
+.imp .t{font-size:16px;line-height:24px}
+.imp .s{font-size:14px;line-height:20px;color:var(--on-sv)}
+.imp .tag{font-size:12px;color:var(--on-sv);flex:none}
+.imp.dup{opacity:.6}
+#sheet .body .area#f-paste{flex:none;height:160px}
 /* 제목 글씨체: Pretendard 굵게 */
 .bar h1,.month span{font-family:Pretendard,sans-serif;font-weight:700}
 .bar h1{font-size:24px}
