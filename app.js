@@ -166,7 +166,7 @@ function openEvent(id) {
       <div class="field ic"><label>종료 날짜</label><span class="lead-ic">${ic("calToday")}</span><input id="f-end" type="date" value="${ev.endDate || ev.date}"></div>
       <div class="field ic" id="timebox"><label>시간</label><span class="lead-ic">${ic("clock")}</span><input id="f-time" type="time" value="${ev.time || ""}"></div>
       <div class="sw"><span style="font-size:16px">종일</span><button class="switch ${ev.allDay ? "on" : ""}" id="f-all" role="switch" aria-checked="${ev.allDay}"></button></div>
-      <textarea class="area" id="f-note" placeholder="상세내용 (선택)" aria-label="상세내용">${esc(ev.note || "")}</textarea>
+      <textarea class="area" id="f-note" placeholder="상세내용" aria-label="상세내용">${esc(ev.note || "")}</textarea>
       <button class="btn" data-a="save">${ic("check")}저장</button>
       ${id ? `<button class="btn text" data-a="del">${ic("del")}삭제</button>` : ""}
     </div>`, root => {
