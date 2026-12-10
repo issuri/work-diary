@@ -116,6 +116,14 @@ svg{width:24px;height:24px;fill:currentColor;flex:none}
 #toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav-h) + 20px);background:var(--inv);color:var(--on-inv);padding:14px 16px;border-radius:8px;z-index:30;text-align:center}
 [hidden]{display:none!important}
 
+/* 일정 상세 */
+.item .hasnote{color:var(--on-sv);flex:none;display:grid;place-items:center}
+.item .hasnote svg{width:20px;height:20px}
+.dt-title{font-size:24px;line-height:32px;font-weight:700;overflow-wrap:anywhere}
+.dt-row{display:flex;align-items:center;gap:16px;font-size:16px;line-height:24px;color:var(--on-sv)}
+.dt-note{background:var(--item);border-radius:20px;padding:20px;font-size:16px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.dt-note.none{color:var(--on-sv)}
+#sheet .body .area{min-height:140px}
 /* 제목 글씨체: Pretendard 굵게 */
 .bar h1,.month span{font-family:Pretendard,sans-serif;font-weight:700}
 .bar h1{font-size:24px}

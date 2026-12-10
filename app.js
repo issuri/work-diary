@@ -108,7 +108,7 @@ function renderCal() {
     }).join("")}</div>
     <div class="list" id="evlist">${evs.length ? evs.map(e => `
       <button class="item" data-id="${e.id}"><span class="lead">${ic("event")}</span>
-        <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${esc(sub(e))}</div></span></button>`).join("")
+        <span class="txt"><div class="t">${esc(e.title)}</div><div class="s">${esc(sub(e))}</div></span>${e.note ? `<span class="hasnote" aria-label="상세내용 있음">${ic("doc")}</span>` : ""}</button>`).join("")
       : '<div class="empty">이 날 일정이 없어요</div>'}</div>
     <button class="fab" data-a="addev" aria-label="일정 추가">${ic("add")}</button>`;
   const shift = n => { const d = parse(state.selected); d.setDate(d.getDate() + n); state.selected = ymd(d); render(); };
@@ -118,7 +118,7 @@ function renderCal() {
     else if (b.dataset.a === "prev") shift(-7);
     else if (b.dataset.a === "next") shift(7);
     else if (b.dataset.a === "addev") openEvent();
-    else if (b.dataset.id) openEvent(b.dataset.id);
+    else if (b.dataset.id) viewEvent(b.dataset.id);
   };
   // 좌우 스와이프로 주 이동
   let x0 = null, y0 = 0;
@@ -131,6 +131,31 @@ function renderCal() {
   };
 }
 
+/* 일정 상세 보기 */
+function viewEvent(id) {
+  const ev = cache.events.find(e => e.id === id); if (!ev) return;
+  const end = ev.endDate || ev.date;
+  const fmt = s => { const d = parse(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`; };
+  const days = Math.round((parse(end) - parse(ev.date)) / 864e5) + 1;
+  const period = end === ev.date ? fmt(ev.date) : `${fmt(ev.date)} ~ ${fmt(end)} · ${days}일간`;
+  const time = ev.allDay ? "종일" : (ev.time || "시간 미정");
+  sheet(`
+    <header class="bar" style="background:var(--surface)"><button class="icon" data-a="close" aria-label="뒤로">${ic("back")}</button><h1>일정</h1>
+      <button class="icon" data-a="edit" aria-label="수정" style="color:var(--primary)">${ic("edit")}</button></header>
+    <div class="body">
+      <div class="dt-title">${esc(ev.title)}</div>
+      <div class="dt-row">${ic("calToday")}<span>${esc(period)}</span></div>
+      <div class="dt-row">${ic("clock")}<span>${esc(time)}</span></div>
+      <div class="dt-note ${ev.note ? "" : "none"}">${ev.note ? esc(ev.note) : "상세내용이 없어요"}</div>
+    </div>`, root => {
+    root.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.a === "close") closeSheet();
+      else if (b.dataset.a === "edit") openEvent(id);
+    };
+  });
+}
+
 function openEvent(id) {
   const ev = cache.events.find(e => e.id === id) || { title: "", date: state.selected, time: "", allDay: false };
   sheet(`
@@ -141,7 +166,7 @@ function openEvent(id) {
       <div class="field ic"><label>종료 날짜</label><span class="lead-ic">${ic("calToday")}</span><input id="f-end" type="date" value="${ev.endDate || ev.date}"></div>
       <div class="field ic" id="timebox"><label>시간</label><span class="lead-ic">${ic("clock")}</span><input id="f-time" type="time" value="${ev.time || ""}"></div>
       <div class="sw"><span style="font-size:16px">종일</span><button class="switch ${ev.allDay ? "on" : ""}" id="f-all" role="switch" aria-checked="${ev.allDay}"></button></div>
-      <div style="flex:1"></div>
+      <textarea class="area" id="f-note" placeholder="상세내용 (선택)" aria-label="상세내용">${esc(ev.note || "")}</textarea>
       <button class="btn" data-a="save">${ic("check")}저장</button>
       ${id ? `<button class="btn text" data-a="del">${ic("del")}삭제</button>` : ""}
     </div>`, root => {
@@ -161,7 +186,7 @@ function openEvent(id) {
         const date = $("#f-date").value || state.selected;
         const endDate = $("#f-end").value || date;
         if (endDate < date) { toast("종료 날짜가 시작 날짜보다 빠를 수 없어요"); return; }
-        put("events", { id: id || uid(), title, date, endDate, time: all ? "" : $("#f-time").value, allDay: all });
+        put("events", { id: id || uid(), title, date, endDate, time: all ? "" : $("#f-time").value, allDay: all, note: $("#f-note").value.trim() });
         state.selected = date; closeSheet();
       }
     };
